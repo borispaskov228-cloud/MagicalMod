@@ -6,6 +6,7 @@ import com.magicalmod.net.ModPayloads.ManaUpdatePayload;
 import com.magicalmod.net.ModPayloads.OpenGuidePayload;
 import com.magicalmod.net.ModPayloads.RitualActionPayload;
 import com.magicalmod.net.ModPayloads.RitualStatusPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -14,14 +15,25 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudStatusBarHeightRegistr
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 public class MagicalModClient implements ClientModInitializer {
+    private static boolean vanillaQuickActionsUnbound = false;
 
     @Override
     public void onInitializeClient() {
         // Регистрация биндов должна произойти до инициализации GameOptions
         ModKeys.init();
+        ModParticlesClient.register();
         com.magicalmod.boss.BossClient.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // G закреплён за групповой магией: если ванильный Quick Actions ещё на G,
+            // развязываем его один раз, чтобы клавиша не срабатывала дважды.
+            if (!vanillaQuickActionsUnbound && client.options != null) {
+                vanillaQuickActionsUnbound = true;
+                if (client.options.keyQuickActions.isDefault()
+                        && client.options.keyQuickActions.getDefaultKey().getValue() == InputConstants.KEY_G) {
+                    client.options.keyQuickActions.setKey(InputConstants.UNKNOWN);
+                }
+            }
             if (client.player == null) ManaHud.reset();
             if (client.player != null && client.screen == null) {
                 if (ModKeys.RITUAL.consumeClick()) {

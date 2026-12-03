@@ -79,12 +79,12 @@ public final class SpellCaster {
 
         if (empowered) {
             RitualManager.notifyNear(player, Component.literal(
-                    "§6✦ ГРУППОВОЕ ЗАКЛИНАНИЕ §f" + spell.displayName()
+                    "§6ГРУППОВОЕ ЗАКЛИНАНИЕ §f" + spell.displayName()
                             + " §7(сила ×" + String.format("%.1f", multiplier) + ")"
             ));
         } else {
             player.displayClientMessage(Component.literal(
-                    "§5✧ " + spell.displayName() + " §7(−" + Math.round(cost) + " маны)"
+                    "§5" + spell.displayName() + " §7(-" + Math.round(cost) + " маны)"
             ), true);
         }
         ManaManager.sendMana(player);

@@ -68,7 +68,7 @@ public final class SpellWheel {
         if (client.getConnection() == null) return;
         ClientPlayNetworking.send(new CastSpellPayload(spell.id()));
         client.gui.setOverlayMessage(Component.literal(
-                "§5✧ " + spell.displayName() + " §7(" + Math.round(spell.manaCost()) + " маны)"
+                "§5" + spell.displayName() + " §7(" + Math.round(spell.manaCost()) + " маны)"
         ), false);
     }
 

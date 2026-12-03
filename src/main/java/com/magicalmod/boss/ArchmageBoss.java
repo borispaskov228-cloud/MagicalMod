@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import net.minecraft.core.particles.ParticleTypes;
+import com.magicalmod.magic.ModParticles;
+
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -63,8 +64,15 @@ public class ArchmageBoss extends Mob {
             SynchedEntityData.defineId(ArchmageBoss.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SHIELD =
             SynchedEntityData.defineId(ArchmageBoss.class, EntityDataSerializers.BOOLEAN);
+    /** Увеличение при каждом касте: клиент запускает свою анимацию по смене id. */
+    private static final EntityDataAccessor<Integer> DATA_CAST_ID =
+            SynchedEntityData.defineId(ArchmageBoss.class, EntityDataSerializers.INT);
+    /** 1 = стихии, 2 = барьер, 3 = телепорт, 4 = призыв, 5 = руна, 6 = смена фазы. */
+    private static final EntityDataAccessor<Integer> DATA_CAST_KIND =
+            SynchedEntityData.defineId(ArchmageBoss.class, EntityDataSerializers.INT);
 
     private int phase = 1;
+    private int castId = 0;
     private int abilityTimer = 60;
     private int animationTick = 0;
     private boolean shieldActive = false;
@@ -100,11 +108,28 @@ public class ArchmageBoss extends Mob {
         super.defineSynchedData(builder);
         builder.define(DATA_PHASE, 1);
         builder.define(DATA_SHIELD, false);
+        builder.define(DATA_CAST_ID, 0);
+        builder.define(DATA_CAST_KIND, 0);
     }
 
     /** 1, 2 or 3. Синхронизировано с клиентом для рендера. */
     public int getPhase() {
         return this.entityData.get(DATA_PHASE);
+    }
+
+    /** Меняется при каждом касте — клиентский рендер запускает анимацию. */
+    public int getCastId() {
+        return this.entityData.get(DATA_CAST_ID);
+    }
+
+    public int getCastKind() {
+        return this.entityData.get(DATA_CAST_KIND);
+    }
+
+    private void playCastAnimation(int kind) {
+        this.castId++;
+        this.entityData.set(DATA_CAST_ID, this.castId);
+        this.entityData.set(DATA_CAST_KIND, kind);
     }
 
     public boolean isShieldActive() {
@@ -129,7 +154,7 @@ public class ArchmageBoss extends Mob {
             // "Светоснятие": антимагия сбивает щит, данный приспешниками.
             breakShield(level);
             Vec3 p = this.position();
-            level.sendParticles(ParticleTypes.END_ROD, p.x, p.y + 1.2D, p.z,
+            level.sendParticles(ModParticles.BOSS, p.x, p.y + 1.2D, p.z,
                     28, 0.9D, 1.2D, 0.9D, 0.25D);
             this.playSound(SoundEvents.GLASS_BREAK, 0.8F, 1.2F);
         }
@@ -210,11 +235,12 @@ public class ArchmageBoss extends Mob {
 
         this.phase = next;
         this.entityData.set(DATA_PHASE, next);
+        this.playCastAnimation(6);
         this.abilityTimer = 20;
         Vec3 p = this.position();
-        level.sendParticles(ParticleTypes.PORTAL, p.x, p.y + 1.0D, p.z,
+        level.sendParticles(ModParticles.BOSS, p.x, p.y + 1.0D, p.z,
                 90, 2.0D, 2.6D, 2.0D, 0.2D);
-        level.sendParticles(ParticleTypes.END_ROD, p.x, p.y + 1.0D, p.z,
+        level.sendParticles(ModParticles.BOSS, p.x, p.y + 1.0D, p.z,
                 40, 1.2D, 1.6D, 1.2D, 0.18D);
         this.playSound(SoundEvents.ENDER_DRAGON_GROWL, 1.0F, 0.8F);
         if (next == 2) summonMinions(level, this.getTarget());
@@ -287,6 +313,7 @@ public class ArchmageBoss extends Mob {
     }
 
     private void castElements(ServerLevel level, LivingEntity target) {
+        this.playCastAnimation(1);
         Vec3 origin = this.position().add(0.0D, 1.3D, 0.0D);
         Vec3 dir = target.getEyePosition().subtract(origin).normalize();
         Vec3 tip = dir.scale(this.phase == 3 ? 1.35D : 1.0D);
@@ -297,7 +324,7 @@ public class ArchmageBoss extends Mob {
             fireball.setPos(origin.add(dir.scale(1.2D)));
             fireball.setDeltaMovement(tip);
             level.addFreshEntity(fireball);
-            level.sendParticles(ParticleTypes.FLAME, origin.x, origin.y, origin.z,
+            level.sendParticles(ModParticles.BOSS, origin.x, origin.y, origin.z,
                     12, 0.25D, 0.25D, 0.25D, 0.06D);
             this.playSound(SoundEvents.FIRECHARGE_USE, 0.8F, 1.0F);
         } else if (element == 1) {
@@ -305,15 +332,15 @@ public class ArchmageBoss extends Mob {
             snowball.setPos(origin.add(dir.scale(1.2D)));
             snowball.setDeltaMovement(tip);
             level.addFreshEntity(snowball);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, origin.x, origin.y, origin.z,
+            level.sendParticles(ModParticles.BOSS, origin.x, origin.y, origin.z,
                     16, 0.3D, 0.3D, 0.3D, 0.05D);
             this.playSound(SoundEvents.GLASS_BREAK, 0.5F, 1.3F);
         } else {
             for (int i = 1; i <= 12; i++) {
                 Vec3 point = origin.add(dir.scale(i * 0.9D));
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                level.sendParticles(ModParticles.BOSS,
                         point.x, point.y, point.z, 2, 0.22D, 0.22D, 0.22D, 0.02D);
-                level.sendParticles(ParticleTypes.END_ROD,
+                level.sendParticles(ModParticles.BOSS,
                         point.x, point.y, point.z, 1, 0.12D, 0.12D, 0.12D, 0.01D);
             }
             target.hurtServer(level, level.damageSources().lightningBolt(),
@@ -324,12 +351,13 @@ public class ArchmageBoss extends Mob {
     }
 
     private void castBarrier(ServerLevel level) {
+        this.playCastAnimation(2);
         this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 120, 1));
         this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120, 1));
         Vec3 p = this.position();
         for (int i = 0; i < 24; i++) {
             double a = i * Math.PI / 12.0D;
-            level.sendParticles(ParticleTypes.END_ROD,
+            level.sendParticles(ModParticles.BOSS,
                     p.x + Math.cos(a) * 1.5D, p.y + 1.2D, p.z + Math.sin(a) * 1.5D,
                     1, 0.0D, 0.0D, 0.0D, 0.02D);
         }
@@ -337,6 +365,7 @@ public class ArchmageBoss extends Mob {
     }
 
     private void beginTeleportZone(ServerLevel level, LivingEntity target) {
+        this.playCastAnimation(3);
         Vec3 base = target.position();
         double a = this.random.nextDouble() * Math.PI * 2.0D;
         double r = 2.5D + this.random.nextDouble() * 2.5D;
@@ -346,6 +375,7 @@ public class ArchmageBoss extends Mob {
     }
 
     private void spawnRune(ServerLevel level, LivingEntity target) {
+        this.playCastAnimation(5);
         Vec3 base = target.position();
         double a = this.random.nextDouble() * Math.PI * 2.0D;
         double r = 1.5D + this.random.nextDouble() * 3.0D;
@@ -364,7 +394,7 @@ public class ArchmageBoss extends Mob {
                 // Телеграф зоны телепортации: круг на полу.
                 for (int i = 0; i < 12; i++) {
                     double a = i * Math.PI / 6.0D;
-                    level.sendParticles(ParticleTypes.PORTAL,
+                    level.sendParticles(ModParticles.BOSS,
                             p.x + Math.cos(a) * 2.0D, p.y + 0.1D, p.z + Math.sin(a) * 2.0D,
                             1, 0.0D, 0.06D, 0.0D, 0.01D);
                 }
@@ -375,10 +405,10 @@ public class ArchmageBoss extends Mob {
                 int steps = Math.min(16, (int) dir.length());
                 for (int i = 1; i <= steps; i++) {
                     Vec3 q = origin.add(dir.scale(i / (double) Math.max(1, steps)));
-                    level.sendParticles(ParticleTypes.GLOW, q.x, q.y, q.z,
+                    level.sendParticles(ModParticles.BOSS, q.x, q.y, q.z,
                             1, 0.08D, 0.08D, 0.08D, 0.0D);
                 }
-                level.sendParticles(ParticleTypes.FLAME, p.x, p.y + 0.2D, p.z,
+                level.sendParticles(ModParticles.BOSS, p.x, p.y + 0.2D, p.z,
                         6, 0.5D, 0.1D, 0.5D, 0.02D);
             }
 
@@ -388,14 +418,14 @@ public class ArchmageBoss extends Mob {
             if (h.kind == 0) {
                 this.teleportTo(level, p.x, p.y + 1.0D, p.z, Set.<Relative>of(),
                         this.getYRot(), this.getXRot(), false);
-                level.sendParticles(ParticleTypes.PORTAL, p.x, p.y + 1.0D, p.z,
+                level.sendParticles(ModParticles.BOSS, p.x, p.y + 1.0D, p.z,
                         40, 1.0D, 1.5D, 1.0D, 0.15D);
                 damageAround(level, p, 2.6D, 8.0F);
                 this.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.9F, 0.8F);
             } else {
-                level.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.5D, p.z,
+                level.sendParticles(ModParticles.BOSS, p.x, p.y + 0.5D, p.z,
                         6, 0.6D, 0.6D, 0.6D, 0.0D);
-                level.sendParticles(ParticleTypes.FLAME, p.x, p.y + 0.5D, p.z,
+                level.sendParticles(ModParticles.BOSS, p.x, p.y + 0.5D, p.z,
                         40, 1.4D, 0.8D, 1.4D, 0.16D);
                 damageAround(level, p, 3.6D, 10.0F);
                 this.playSound(SoundEvents.GLASS_BREAK, 0.9F, 0.8F);
@@ -426,6 +456,7 @@ public class ArchmageBoss extends Mob {
     }
 
     private void summonMinions(ServerLevel level, LivingEntity target) {
+        this.playCastAnimation(4);
         int count = 3 + this.random.nextInt(2);
         for (int i = 0; i < count; i++) {
             double a = i * (Math.PI * 2.0D / count) + this.random.nextDouble() * 0.4D;
@@ -438,7 +469,7 @@ public class ArchmageBoss extends Mob {
             if (target != null) vex.setTarget(target);
             level.addFreshEntity(vex);
             this.minions.add(vex.getUUID());
-            level.sendParticles(ParticleTypes.PORTAL, vex.getX(), vex.getY(), vex.getZ(),
+            level.sendParticles(ModParticles.BOSS, vex.getX(), vex.getY(), vex.getZ(),
                     20, 0.5D, 0.8D, 0.5D, 0.08D);
         }
         this.playSound(SoundEvents.VEX_CHARGE, 0.9F, 0.9F);

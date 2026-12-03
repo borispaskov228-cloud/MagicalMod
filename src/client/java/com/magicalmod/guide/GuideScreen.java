@@ -42,12 +42,12 @@ public class GuideScreen extends Screen {
     private static final int VIOLET = 0xFFB478FF;
 
     private static final String[] TABS = {
-            "✦ Начало",
-            "◈ Формы магии",
-            "✧ Заклинания",
-            "✚ Крафты",
-            "◎ Круг и мана",
-            "☠ Босс"
+            "Начало",
+            "Формы магии",
+            "Заклинания",
+            "Крафты",
+            "Круг и мана",
+            "Босс"
     };
 
     private static final int[] TAB_COLORS = {
@@ -114,10 +114,10 @@ public class GuideScreen extends Screen {
         int footerY = py + panelH - 32;
         addRenderableWidget(new StylizedButton(
                 px + panelW - 106, footerY, 28, 22,
-                Component.literal("◀"), b -> changePage(-1), CYAN, this.font, null));
+                Component.literal("<"), b -> changePage(-1), CYAN, this.font, null));
         addRenderableWidget(new StylizedButton(
                 px + panelW - 36, footerY, 28, 22,
-                Component.literal("▶"), b -> changePage(1), CYAN, this.font, null));
+                Component.literal(">"), b -> changePage(1), CYAN, this.font, null));
 
         paginate();
     }
@@ -204,7 +204,7 @@ public class GuideScreen extends Screen {
         if (panelW <= 0 || pageStarts.isEmpty()) return;
 
         int footerY = py + panelH - 32;
-        graphics.drawString(this.font, "Прокрутка / ◀ ▶ — страницы   ·   ESC — закрыть",
+        graphics.drawString(this.font, "Прокрутка / < > — страницы   ·   ESC — закрыть",
                 px + 16, footerY + 7, HINT_COLOR);
 
         String counter = "Стр. " + (page + 1) + " / " + pageStarts.size();
@@ -274,7 +274,7 @@ public class GuideScreen extends Screen {
                     }
                     iconX += 21;
                 }
-                g.drawString(this.font, "§b➜", iconX + 1, y + 7, 0xFFFFFFFF);
+                g.drawString(this.font, "§b>", iconX + 1, y + 7, 0xFFFFFFFF);
                 int resultX = iconX + 22;
                 slot(g, resultX, y + 2);
                 g.renderItem(e.icon, resultX + 1, y + 3);
@@ -412,9 +412,9 @@ public class GuideScreen extends Screen {
         e.add(Entry.title("ДОБРО ПОЖАЛОВАТЬ В MAGICALMOD"));
         e.add(Entry.text("Теперь магия кастуется через колесо: удерживайте ], наведите мышь на нужное заклинание и отпустите клавишу. Быстрее и точнее, чем рисование фигур."));
         e.add(Entry.header("УПРАВЛЕНИЕ"));
-        e.add(Entry.key("\\", "Открыть меню круга (RitualScreen)"));
+        e.add(Entry.key("G", "Открыть меню групповой (хоровой) магии"));
         e.add(Entry.key("]", "Удерживать, чтобы открыть колесо заклинаний"));
-        e.add(Entry.key("G", "Конфликтует с ванильным Quick Actions — не используется"));
+        e.add(Entry.hint("Если ванильный Quick Actions стоит на G по умолчанию, мод отвяжет его при запуске."));
         e.add(Entry.key("ESC", "Закрыть этот гид"));
         e.add(Entry.header("КАК КАСТОВАТЬ"));
         e.add(Entry.bullet("Зажмите ] — вокруг прицела появится колесо из 10 заклинаний."));
@@ -507,7 +507,7 @@ public class GuideScreen extends Screen {
         List<Entry> e = new ArrayList<>();
         e.add(Entry.title("КРУГ МАГИИ И МАНА"));
         e.add(Entry.header("МЕНЮ КРУГА"));
-        e.add(Entry.key("\\", "Открыть меню круга"));
+        e.add(Entry.key("G", "Открыть меню групповой (хоровой) магии"));
         e.add(Entry.bullet("«Создать круг» — вы лидер. Участники в радиусе 16 блоков нажимают «Вступить»."));
         e.add(Entry.bullet("Участники отдают ману в общий пул; следующее заклинание лидера усиливается."));
         e.add(Entry.bullet("«Выйти», «Обновить», «Расформировать» — управление. Круг привязан к измерению."));
@@ -598,11 +598,11 @@ public class GuideScreen extends Screen {
         }
 
         static Entry bullet(String s) {
-            return new Entry(Kind.BULLET, "• " + s, null, BULLET_COLOR, null, null, 0);
+            return new Entry(Kind.BULLET, "- " + s, null, BULLET_COLOR, null, null, 0);
         }
 
         static Entry hint(String s) {
-            return new Entry(Kind.HINT, "✧ " + s, null, HINT_COLOR, null, null, 0);
+            return new Entry(Kind.HINT, s, null, HINT_COLOR, null, null, 0);
         }
 
         static Entry key(String keyName, String description) {

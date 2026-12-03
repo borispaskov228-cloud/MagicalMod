@@ -28,11 +28,11 @@ public class RitualScreen extends Screen {
 
         int bx = panelX + 25;
         int y = panelY + 112;
-        addRenderableWidget(styleButton(bx, y, 200, 20, "§a✦ Создать круг", "start", 0xFF2E7D52));
-        addRenderableWidget(styleButton(bx, y + 24, 200, 20, "§b➜ Вступить в круг", "join", 0xFF2E5D8A));
-        addRenderableWidget(styleButton(bx, y + 48, 200, 20, "§e✕ Выйти из круга", "leave", 0xFF8A6A2E));
-        addRenderableWidget(styleButton(bx, y + 72, 200, 20, "§6↻ Обновить", "open", 0xFF6A4E8A));
-        addRenderableWidget(styleButton(bx, y + 96, 200, 20, "§c■ Расформировать", "stop", 0xFF8A3A3A));
+        addRenderableWidget(styleButton(bx, y, 200, 20, "§aСоздать круг", "start", 0xFF2E7D52));
+        addRenderableWidget(styleButton(bx, y + 24, 200, 20, "§bВступить в круг", "join", 0xFF2E5D8A));
+        addRenderableWidget(styleButton(bx, y + 48, 200, 20, "§eВыйти из круга", "leave", 0xFF8A6A2E));
+        addRenderableWidget(styleButton(bx, y + 72, 200, 20, "§6Обновить", "open", 0xFF6A4E8A));
+        addRenderableWidget(styleButton(bx, y + 96, 200, 20, "§cРасформировать", "stop", 0xFF8A3A3A));
         addRenderableWidget(styleButton(bx, y + 124, 200, 18, "Закрыть", "close", 0xFF3A3A48));
     }
 

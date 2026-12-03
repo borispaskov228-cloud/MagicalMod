@@ -15,9 +15,9 @@ public final class ModKeys {
     public static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(MagicalMod.id("category"));
 
-    /** Меню круга. G занят ванильным Quick Actions, поэтому используем '\\'. */
+    /** Меню групповой (хоровой) магии на G. Если ванильный Quick Actions тоже на G, переназначьте его. */
     public static final KeyMapping RITUAL = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.magicalmod.ritual", InputConstants.KEY_BACKSLASH, CATEGORY));
+            new KeyMapping("key.magicalmod.ritual", InputConstants.KEY_G, CATEGORY));
 
     /** Каст по введённому жесту. */
     public static final KeyMapping CAST = KeyBindingHelper.registerKeyBinding(

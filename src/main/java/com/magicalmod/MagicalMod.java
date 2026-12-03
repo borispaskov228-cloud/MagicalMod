@@ -10,6 +10,7 @@ import com.magicalmod.magic.MagicProjectiles;
 import com.magicalmod.magic.ManaHolder;
 import com.magicalmod.magic.ManaManager;
 import com.magicalmod.magic.ManaPotions;
+import com.magicalmod.magic.ModParticles;
 import com.magicalmod.magic.RecipeBookUnlocker;
 import com.magicalmod.magic.RitualActions;
 import com.magicalmod.magic.RitualManager;
@@ -33,6 +34,7 @@ public class MagicalMod implements ModInitializer {
         LOGGER.info("MagicalMod загружен: жесты, мана, заряды и групповые ритуалы");
 
         ModPayloads.register();
+        ModParticles.register();
         MagicCommands.register();
         ManaPotions.register();
         GuideBookHandler.register();

@@ -73,7 +73,7 @@ public final class ManaManager {
 
         if (leveled) {
             player.displayClientMessage(Component.literal(
-                    "§6✦ Уровень магии " + level + "! Максимум маны: " + Math.round(getMax(player))
+                    "§6Уровень магии " + level + "! Максимум маны: " + Math.round(getMax(player))
             ), false);
         }
         sendToClient(player);

@@ -4,12 +4,11 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import com.magicalmod.magic.ModParticles;
 import com.magicalmod.magic.Spell;
 import com.magicalmod.net.ModPayloads.CastFxPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.InteractionHand;
 
 /** Разные анимации для разных заклинаний + усиленный вариант. */
@@ -61,8 +60,8 @@ public final class SpellAnimations {
                     double a = e.age * 0.35D + i * (Math.PI * 2.0D / 7.0D);
                     double px = e.x + Math.cos(a) * radius;
                     double pz = e.z + Math.sin(a) * radius;
-                    level.addParticle(ParticleTypes.FLAME, px, y, pz, 0.0D, 0.05D, 0.0D);
-                    level.addParticle(e.options, px, y, pz, 0.0D, 0.02D, 0.0D);
+                    level.addParticle(ModParticles.forSpell(e.spell), px, y, pz, 0.0D, 0.05D, 0.0D);
+                    level.addParticle(ModParticles.forSpell(e.spell), px, y, pz, 0.0D, 0.02D, 0.0D);
                 }
             }
             case FROST -> {
@@ -72,8 +71,8 @@ public final class SpellAnimations {
                     double a = i * (Math.PI * 2.0D / 11.0D) + e.age * 0.08D;
                     double px = e.x + Math.cos(a) * r;
                     double pz = e.z + Math.sin(a) * r;
-                    level.addParticle(ParticleTypes.SNOWFLAKE, px, e.y + 0.1D, pz, 0.0D, 0.005D, 0.0D);
-                    level.addParticle(e.options, px, e.y + 0.2D, pz, 0.0D, 0.01D, 0.0D);
+                    level.addParticle(ModParticles.forSpell(e.spell), px, e.y + 0.1D, pz, 0.0D, 0.005D, 0.0D);
+                    level.addParticle(ModParticles.forSpell(e.spell), px, e.y + 0.2D, pz, 0.0D, 0.01D, 0.0D);
                 }
             }
             case HEAL -> {
@@ -83,8 +82,8 @@ public final class SpellAnimations {
                     double px = e.x + Math.cos(a) * 1.2D;
                     double pz = e.z + Math.sin(a) * 1.2D;
                     double py = e.y + (e.age % 20) * 0.10D;
-                    level.addParticle(ParticleTypes.HEART, px, py, pz, 0.0D, 0.02D, 0.0D);
-                    level.addParticle(ParticleTypes.GLOW, px, py, pz, 0.0D, 0.01D, 0.0D);
+                    level.addParticle(ModParticles.forSpell(e.spell), px, py, pz, 0.0D, 0.02D, 0.0D);
+                    level.addParticle(ModParticles.forSpell(e.spell), px, py, pz, 0.0D, 0.01D, 0.0D);
                 }
             }
             case LIGHTNING -> {
@@ -92,9 +91,9 @@ public final class SpellAnimations {
                 double py = e.y + (e.age % 15) * 0.18D;
                 double px = e.x + Math.sin(e.age * 1.7D) * 0.8D;
                 double pz = e.z + Math.cos(e.age * 1.3D) * 0.8D;
-                level.addParticle(ParticleTypes.ELECTRIC_SPARK, px, py, pz, 0.0D, 0.02D, 0.0D);
-                level.addParticle(ParticleTypes.END_ROD, px, py, pz, 0.0D, 0.01D, 0.0D);
-                level.addParticle(e.options, e.x, e.y + e.age * 0.1D, e.z, 0.0D, 0.01D, 0.0D);
+                level.addParticle(ModParticles.forSpell(e.spell), px, py, pz, 0.0D, 0.02D, 0.0D);
+                level.addParticle(ModParticles.forSpell(e.spell), px, py, pz, 0.0D, 0.01D, 0.0D);
+                level.addParticle(ModParticles.forSpell(e.spell), e.x, e.y + e.age * 0.1D, e.z, 0.0D, 0.01D, 0.0D);
             }
             case POISON -> {
                 // Ядовитое облако, опадающее вниз
@@ -102,7 +101,7 @@ public final class SpellAnimations {
                     double a = i * (Math.PI / 3.0D) + e.age * 0.12D;
                     double px = e.x + Math.cos(a) * radius;
                     double pz = e.z + Math.sin(a) * radius;
-                    level.addParticle(e.options, px, e.y + (e.age % 12) * 0.06D, pz, 0.0D, -0.01D, 0.0D);
+                    level.addParticle(ModParticles.forSpell(e.spell), px, e.y + (e.age % 12) * 0.06D, pz, 0.0D, -0.01D, 0.0D);
                 }
             }
             case WATER -> {
@@ -110,7 +109,7 @@ public final class SpellAnimations {
                 double r = 1.0D + (e.age % 14) * 0.18D;
                 for (int i = 0; i < 8; i++) {
                     double a = i * (Math.PI / 4.0D) + e.age * 0.1D;
-                    level.addParticle(ParticleTypes.BUBBLE,
+                    level.addParticle(ModParticles.forSpell(e.spell),
                             e.x + Math.cos(a) * r, e.y + (e.age % 10) * 0.09D,
                             e.z + Math.sin(a) * r, 0.0D, 0.03D, 0.0D);
                 }
@@ -119,7 +118,7 @@ public final class SpellAnimations {
                 // Горизонтальные вихри
                 for (int i = 0; i < 6; i++) {
                     double a = e.age * 0.5D + i * (Math.PI / 3.0D);
-                    level.addParticle(ParticleTypes.CLOUD,
+                    level.addParticle(ModParticles.forSpell(e.spell),
                             e.x + Math.cos(a) * (radius + 1.0D), e.y + 0.3D,
                             e.z + Math.sin(a) * (radius + 1.0D), 0.02D, 0.0D, 0.02D);
                 }
@@ -128,7 +127,7 @@ public final class SpellAnimations {
                 // Вращающаяся оборонительная сфера
                 for (int i = 0; i < 8; i++) {
                     double a = e.age * 0.25D + i * (Math.PI / 4.0D);
-                    level.addParticle(ParticleTypes.END_ROD,
+                    level.addParticle(ModParticles.forSpell(e.spell),
                             e.x + Math.cos(a) * 1.6D, e.y + Math.sin(a * 2.0D) * 0.8D,
                             e.z + Math.sin(a) * 1.6D, 0.0D, 0.01D, 0.0D);
                 }
@@ -137,7 +136,7 @@ public final class SpellAnimations {
                 // Падающие лава и искры
                 for (int i = 0; i < 7; i++) {
                     double a = i * (Math.PI * 2.0D / 7.0D);
-                    level.addParticle(ParticleTypes.LAVA,
+                    level.addParticle(ModParticles.forSpell(e.spell),
                             e.x + Math.cos(a) * radius, e.y + 2.0D - (e.age % 10) * 0.2D,
                             e.z + Math.sin(a) * radius, 0.0D, -0.08D, 0.0D);
                 }
@@ -147,7 +146,7 @@ public final class SpellAnimations {
                 double r = Math.max(0.3D, 3.0D - e.age * 0.12D);
                 for (int i = 0; i < 6; i++) {
                     double a = e.age * 0.4D + i * (Math.PI / 3.0D);
-                    level.addParticle(ParticleTypes.PORTAL,
+                    level.addParticle(ModParticles.forSpell(e.spell),
                             e.x + Math.cos(a) * r, e.y + 0.5D, e.z + Math.sin(a) * r,
                             -Math.cos(a) * 0.05D, 0.0D, -Math.sin(a) * 0.05D);
                 }
@@ -159,17 +158,16 @@ public final class SpellAnimations {
                 double a = e.age * 0.2D + i * (Math.PI / 4.0D);
                 double px = e.x + Math.cos(a) * (radius + 1.0D);
                 double pz = e.z + Math.sin(a) * (radius + 1.0D);
-                level.addParticle(ParticleTypes.END_ROD, px, e.y + 0.5D, pz, 0.0D, 0.01D, 0.0D);
-                level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, e.y, pz, 0.0D, 0.03D, 0.0D);
+                level.addParticle(ModParticles.forSpell(e.spell), px, e.y + 0.5D, pz, 0.0D, 0.01D, 0.0D);
+                level.addParticle(ModParticles.forSpell(e.spell), px, e.y, pz, 0.0D, 0.03D, 0.0D);
             }
-            level.addParticle(ParticleTypes.GLOW, e.x, e.y + (e.age % 30) * 0.25D, e.z, 0.0D, 0.05D, 0.0D);
+            level.addParticle(ModParticles.forSpell(e.spell), e.x, e.y + (e.age % 30) * 0.25D, e.z, 0.0D, 0.05D, 0.0D);
         }
     }
 
     private static final class Effect {
         final Spell spell;
         final boolean empowered;
-        final DustParticleOptions options;
         final double x, y, z;
         final int duration;
         int age = 0;
@@ -177,7 +175,6 @@ public final class SpellAnimations {
         Effect(Spell spell, boolean empowered, double x, double y, double z, int duration) {
             this.spell = spell;
             this.empowered = empowered;
-            this.options = new DustParticleOptions(spell.color(), empowered ? 1.5F : 1.0F);
             this.x = x;
             this.y = y;
             this.z = z;

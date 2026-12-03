@@ -18,6 +18,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
  */
 public final class ArchmageBossModel extends EntityModel<ArchmageBossRenderer.ArchmageRenderState> {
     private static final float DEG_TO_RAD = (float) Math.PI / 180.0F;
+    private static final float PI = (float) Math.PI;
     /** Model-space Y corresponding to Blockbench y=0 (feet). */
     private static final float ROOT_Y = 24.0F;
 
@@ -27,6 +28,13 @@ public final class ArchmageBossModel extends EntityModel<ArchmageBossRenderer.Ar
     private final ModelPart leftArm;
     private final ModelPart rightArm;
     private final ModelPart tailCloak;
+    private final ModelPart voidCore;
+    private final ModelPart hornL;
+    private final ModelPart hornR;
+
+    /** Смена castId с сервера запускает новую анимацию; всё остальное считается локально. */
+    private int lastCastId = -1;
+    private float castStartTick = 0.0F;
 
     public ArchmageBossModel(ModelPart root) {
         super(root);
@@ -36,6 +44,9 @@ public final class ArchmageBossModel extends EntityModel<ArchmageBossRenderer.Ar
         this.leftArm = this.torso.getChild("left_arm");
         this.rightArm = this.torso.getChild("right_arm");
         this.tailCloak = this.root.getChild("tail_cloak");
+        this.voidCore = this.torso.getChild("void_core");
+        this.hornL = this.head.getChild("floating_horn_l");
+        this.hornR = this.head.getChild("floating_horn_r");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -132,51 +143,148 @@ public final class ArchmageBossModel extends EntityModel<ArchmageBossRenderer.Ar
 
     @Override
     public void setupAnim(ArchmageBossRenderer.ArchmageRenderState state) {
-        super.setupAnim(state); // reset to the baked pose
+        super.setupAnim(state); // сброс к запечённой позе
 
         float seconds = state.ageInTicks / 20.0F;
         float time = seconds * (state.phase >= 3 ? 1.5F : 1.0F);
 
-        // animation.void_lich_boss.idle: 4 s loop, keys at 0 / 2 / 4 s (Blockbench degrees).
+        // Не-ванильный idle: 4-секундный цикл с плавной кривой и парением.
         float idle = time % 4.0F;
-        this.root.y = ROOT_Y - curve3(idle, 0.0F, 3.0F);
+        this.root.y = ROOT_Y - curve3(idle, 0.0F, 3.0F) + sin(time * 1.3F) * 0.8F;
         this.torso.xRot = radX(curve3(idle, 2.0F, -2.0F));
         this.leftArm.xRot = radX(curve3(idle, 0.0F, 5.0F));
         this.leftArm.zRot = radZ(curve3(idle, -5.0F, -10.0F));
         this.rightArm.xRot = radX(curve3(idle, 0.0F, 5.0F));
         this.rightArm.zRot = radZ(curve3(idle, 5.0F, 10.0F));
-        this.tailCloak.xRot = radX(curve3(idle, 5.0F, 12.0F));
+        this.tailCloak.xRot = radX(curve3(idle, 5.0F, 12.0F))
+                + radX(sin(time * 1.8F) * (state.phase >= 3 ? 8.0F : 4.0F));
 
-        // animation.void_lich_boss.attack_beam: keys at 0 / 0.6 / 2.0 / 2.5 s.
-        // Phase >= 2 casts every 4-second cycle; phase 1 every third cycle.
-        float beam = time % 4.0F;
-        boolean attacking = beam < 2.5F && (state.phase >= 2 || (long) (time / 4.0F) % 3L == 0L);
-        if (attacking) {
-            this.head.xRot = radX(attackCurve(beam, 0.0F, -25.0F, -25.0F, 0.0F));
-            this.leftArm.xRot = radX(attackCurve(beam, 0.0F, -30.0F, -30.0F, 0.0F));
-            this.leftArm.zRot = radZ(attackCurve(beam, -5.0F, -55.0F, -55.0F, -5.0F));
-            this.rightArm.xRot = radX(attackCurve(beam, 0.0F, -30.0F, -30.0F, 0.0F));
-            this.rightArm.zRot = radZ(attackCurve(beam, 5.0F, 55.0F, 55.0F, 5.0F));
+        // Плавающие рога и вращающееся ядро — своя анимация, не ванильная.
+        this.hornL.y = -10.0F + sin(time * 2.1F) * 1.6F;
+        this.hornR.y = -10.0F + sin(time * 2.1F + 1.7F) * 1.6F;
+        this.hornL.zRot += rad(sin(time * 1.1F) * 5.0F);
+        this.hornR.zRot -= rad(sin(time * 1.1F + 1.7F) * 5.0F);
+        this.voidCore.xRot += rad(time * 22.0F);
+        this.voidCore.zRot += rad(time * 13.0F);
+        float corePulse = 1.0F + sin(time * (state.phase >= 3 ? 8.0F : 4.0F)) * 0.12F;
+        if (state.shieldActive) corePulse += 0.35F;
+        this.voidCore.xScale = corePulse;
+        this.voidCore.yScale = corePulse;
+        this.voidCore.zScale = corePulse;
+
+        // Каст синхронизирован с сервером: id меняется в момент способности.
+        if (state.castId != this.lastCastId) {
+            this.lastCastId = state.castId;
+            this.castStartTick = state.ageInTicks;
         }
+        if (state.castId > 0) {
+            float castT = (state.ageInTicks - this.castStartTick) / 20.0F;
+            float duration = castDuration(state.castKind);
+            if (castT >= 0.0F && castT < duration) {
+                applyCast(state.castKind, castT / duration);
+            }
+        }
+
         this.head.xRot += state.xRot * DEG_TO_RAD;
         this.head.yRot += state.yRot * DEG_TO_RAD;
+    }
+
+    /** Разные позы для каждой способности босса. u — нормализованное время 0..1. */
+    private void applyCast(int kind, float u) {
+        float a = envelope(u, 0.22F, 0.72F);
+        float w = wave(u, 3.0F) * a;
+        switch (kind) {
+            case 1 -> { // стихии: выброс двумя руками
+                this.leftArm.xRot += radX(-48.0F * a);
+                this.rightArm.xRot += radX(-48.0F * a);
+                this.leftArm.zRot += radZ(-42.0F * a);
+                this.rightArm.zRot += radZ(42.0F * a);
+                this.head.xRot += radX(-18.0F * a);
+                this.torso.xRot += radX(-7.0F * a);
+                this.root.y += 2.0F * a;
+            }
+            case 2 -> { // барьер: руки в стороны, грудь вперёд
+                this.leftArm.zRot += radZ(-78.0F * a);
+                this.rightArm.zRot += radZ(78.0F * a);
+                this.leftArm.xRot += radX(-24.0F * a);
+                this.rightArm.xRot += radX(-24.0F * a);
+                this.torso.xRot += radX(-10.0F * a);
+                this.tailCloak.xRot += radX(22.0F * a);
+                this.voidCore.xScale *= 1.0F + 0.4F * a;
+                this.voidCore.yScale *= 1.0F + 0.4F * a;
+                this.voidCore.zScale *= 1.0F + 0.4F * a;
+            }
+            case 3 -> { // телепорт: одна рука вверх, зависание
+                this.leftArm.xRot += radX(-96.0F * a);
+                this.rightArm.xRot += radX(30.0F * a);
+                this.head.yRot += rad(sin(u * PI * 4.0F) * 18.0F * a);
+                this.root.y += 4.0F * a;
+                this.tailCloak.zRot += radZ(14.0F * a);
+            }
+            case 4 -> { // призыв: руки вниз-в стороны, подскок
+                this.leftArm.zRot += radZ(-92.0F * a);
+                this.rightArm.zRot += radZ(92.0F * a);
+                this.head.xRot += radX(26.0F * a);
+                this.root.y += -1.5F * a + 2.0F * Math.abs(w);
+                this.tailCloak.xRot += radX(18.0F * a);
+            }
+            case 5 -> { // руна: указательная рука вниз, поворот корпуса
+                this.rightArm.xRot += radX(72.0F * a);
+                this.torso.yRot += rad(24.0F * a);
+                this.head.xRot += radX(16.0F * a);
+                this.root.y += 1.5F * a;
+            }
+            case 6 -> { // смена фазы: widest pose, подъём, вспышки ядра
+                this.leftArm.zRot += radZ(-112.0F * a);
+                this.rightArm.zRot += radZ(112.0F * a);
+                this.leftArm.xRot += radX(-30.0F * a);
+                this.rightArm.xRot += radX(-30.0F * a);
+                this.head.xRot += radX(-34.0F * a);
+                this.tailCloak.xRot += radX(34.0F * a);
+                this.root.y += 5.0F * a;
+                float flash = 1.0F + Math.abs(w) * 0.8F;
+                this.voidCore.xScale *= flash;
+                this.voidCore.yScale *= flash;
+                this.voidCore.zScale *= flash;
+            }
+            default -> { }
+        }
+    }
+
+    private static float castDuration(int kind) {
+        return switch (kind) {
+            case 1 -> 1.4F;
+            case 2 -> 1.2F;
+            case 3 -> 1.6F;
+            case 4 -> 1.8F;
+            case 5 -> 1.4F;
+            case 6 -> 2.0F;
+            default -> 0.0F;
+        };
+    }
+
+    /** Плавное появление и затухание позы: a=0 в начале/конце, a=1 в середине. */
+    private static float envelope(float u, float rise, float fall) {
+        return smoothstep(0.0F, rise, u) * (1.0F - smoothstep(fall, 1.0F, u));
+    }
+
+    private static float smoothstep(float edge0, float edge1, float x) {
+        float t = Math.max(0.0F, Math.min(1.0F, (x - edge0) / Math.max(0.0001F, edge1 - edge0)));
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    private static float wave(float u, float cycles) {
+        return sin(u * PI * cycles) * (1.0F - u);
+    }
+
+    private static float sin(float x) {
+        return (float) Math.sin(x);
     }
 
     /** Linear interpolation of a 4-second animation with keys at 0, 2 and 4 seconds. */
     private static float curve3(float t, float a, float b) {
         float u = t % 4.0F;
         return u < 2.0F ? a + (b - a) * (u * 0.5F) : b + (a - b) * ((u - 2.0F) * 0.5F);
-    }
-
-    /** Linear interpolation of the beam keys at 0, 0.6, 2.0 and 2.5 seconds. */
-    private static float attackCurve(float t, float a, float b, float c, float d) {
-        if (t <= 0.6F) {
-            return a + (b - a) * (t / 0.6F);
-        }
-        if (t <= 2.0F) {
-            return b + (c - b) * ((t - 0.6F) / 1.4F);
-        }
-        return c + (d - c) * ((t - 2.0F) / 0.5F);
     }
 
     private static float rad(float bedrockDegrees) {

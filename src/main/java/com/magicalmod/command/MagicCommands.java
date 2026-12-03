@@ -54,7 +54,7 @@ public final class MagicCommands {
 
     private static int help(CommandContext<CommandSourceStack> ctx) {
         ctx.getSource().sendSystemMessage(Component.literal(
-                "§6Магия §f— /magic mana | /magic gestures | /magic book | /magic guide | /magic refill | /magic potions | /magic level <0-10>. Меню: §6\\"
+                "§6Магия §f— /magic mana | /magic gestures | /magic book | /magic guide | /magic refill | /magic potions | /magic level <0-10>. Меню круга: §6G"
         ));
         return 1;
     }

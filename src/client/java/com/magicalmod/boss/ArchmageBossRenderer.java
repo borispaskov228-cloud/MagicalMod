@@ -46,6 +46,9 @@ public final class ArchmageBossRenderer extends MobRenderer<
     public void extractRenderState(ArchmageBoss boss, ArchmageRenderState state, float partialTick) {
         super.extractRenderState(boss, state, partialTick);
         state.phase = boss.getPhase();
+        state.castId = boss.getCastId();
+        state.castKind = boss.getCastKind();
+        state.shieldActive = boss.isShieldActive();
     }
 
     @Override
@@ -55,5 +58,8 @@ public final class ArchmageBossRenderer extends MobRenderer<
 
     public static final class ArchmageRenderState extends LivingEntityRenderState {
         public int phase = 1;
+        public int castId = 0;
+        public int castKind = 0;
+        public boolean shieldActive = false;
     }
 }
