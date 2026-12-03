@@ -54,7 +54,17 @@ public final class ModParticlesClient {
         float g = (float) ((color >> 8) & 0xFF) / 255.0F;
         float b = (float) (color & 0xFF) / 255.0F;
         return (type, level, x, y, z, vx, vy, vz, random) ->
-                new MagicParticle(level, x, y, z, vx, vy, vz, sprites.first(),
+                new MagicParticle(level, x, y, z, vx, vy, vz, sprite(sprites),
                         random, r, g, b, size, lifetime);
+    }
+
+    /** Не падаем, если спрайт по какой-то причине не загрузился. */
+    private static net.minecraft.client.renderer.texture.TextureAtlasSprite sprite(
+            FabricSpriteProvider sprites) {
+        try {
+            return sprites.first();
+        } catch (RuntimeException e) {
+            return sprites.getAtlas().missingSprite();
+        }
     }
 }
