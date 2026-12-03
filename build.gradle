@@ -4,7 +4,8 @@ plugins {
 }
 
 repositories {
-	// Дополнительные репозитории для зависимостей других модов.
+	// Локальные копии свободных библиотек (Apache-2.0), чтобы сборка работала без доступа к Maven.
+	maven { url = uri("repo") }
 }
 
 loom {
@@ -22,7 +23,14 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// Локальные ремапнутые jar-ы Fabric API: сборка работает офлайн, а игроки ставят Fabric API обычным способом.
+	implementation fileTree(dir: 'libs/fabric-api', include: '*.jar')
+
+	// Бесплатный офлайн-голосовой ввод (Vosk, Apache-2.0). Модель скачивается отдельно.
+	implementation "com.alphacephei:vosk:0.3.45"
+	implementation "net.java.dev.jna:jna:5.17.0"
+	include "com.alphacephei:vosk:0.3.45"
+	include "net.java.dev.jna:jna:5.17.0"
 }
 
 processResources {

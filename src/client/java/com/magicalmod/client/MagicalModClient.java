@@ -22,6 +22,7 @@ public class MagicalModClient implements ClientModInitializer {
         // Регистрация биндов должна произойти до инициализации GameOptions
         ModKeys.init();
         ModParticlesClient.register();
+        VoiceInput.init(net.minecraft.client.Minecraft.getInstance());
         com.magicalmod.boss.BossClient.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -42,6 +43,7 @@ public class MagicalModClient implements ClientModInitializer {
             }
             SpellWheel.tick(client);
             SpellAnimations.tick(client);
+            VoiceInput.tick(client);
         });
 
         ClientPlayNetworking.registerGlobalReceiver(RitualStatusPayload.TYPE, (payload, context) -> {

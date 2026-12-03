@@ -1,6 +1,7 @@
 {
   "key.magicalmod.ritual": "Group magic (G)",
   "key.magicalmod.cast": "Spell wheel (hold)",
+  "key.magicalmod.voice": "Voice spell (hold, English)",
   "block.magicalmod.mana_herb": "Mana herb",
   "item.magicalmod.mana_herb": "Mana herb",
   "item.magicalmod.mana_potion_small": "Small mana potion",

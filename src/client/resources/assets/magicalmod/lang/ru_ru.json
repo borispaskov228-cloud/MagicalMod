@@ -1,6 +1,7 @@
 {
   "key.magicalmod.ritual": "Групповая магия (G)",
   "key.magicalmod.cast": "Колесо заклинаний (удерживать)",
+  "key.magicalmod.voice": "Голосовое заклинание (удерживать, английский)",
   "block.magicalmod.mana_herb": "Трава маны",
   "item.magicalmod.mana_herb": "Трава маны",
   "item.magicalmod.mana_potion_small": "Малое зелье маны",

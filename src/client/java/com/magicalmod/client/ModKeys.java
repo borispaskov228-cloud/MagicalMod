@@ -22,4 +22,8 @@ public final class ModKeys {
     /** Каст по введённому жесту. */
     public static final KeyMapping CAST = KeyBindingHelper.registerKeyBinding(
             new KeyMapping("key.magicalmod.cast", InputConstants.KEY_RBRACKET, CATEGORY));
+
+    /** Push-to-talk для голосового каста на английском (бесплатный офлайн Vosk). */
+    public static final KeyMapping VOICE = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.magicalmod.voice", InputConstants.KEY_V, CATEGORY));
 }
